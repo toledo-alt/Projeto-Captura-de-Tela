@@ -15,9 +15,9 @@ namespace API
         {
             InitializeComponent();
             notifyIcon.Icon = SystemIcons.Information;
-            txtPasta.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "RegistroDeTela");
+            txtPasta.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "CapturaDeTela");
             toolTip.SetToolTip(btnEnviar, "Envia pelo servidor do Gmail usando a senha de app.");
-            toolTip.SetToolTip(btnGmail, "Abre o Gmail no navegador já preenchido. Não precisa de senha, é só anexar o .zip.");
+            toolTip.SetToolTip(linkSenhaApp, "Abre a página do Google onde a senha de app é criada.");
 
             var config = ConfiguracaoLocal.Carregar();
             txtEmail.Text = config.Email;
@@ -92,7 +92,7 @@ namespace API
             timerCaptura.Start();
 
             notifyIcon.Visible = true;
-            notifyIcon.ShowBalloonTip(3000, "Registro de Tela",
+            notifyIcon.ShowBalloonTip(3000, "Captura de Tela",
                 $"Capturando a tela a cada {sessao.IntervaloSegundos}s. Clique em Parar para encerrar.", ToolTipIcon.Info);
 
             AtualizarBotoes();
@@ -119,7 +119,7 @@ namespace API
                 if (lvCapturas.SelectedItems.Count == 0)
                     TrocarPrevia(registro);
 
-                Text = $"Registro de Tela - gravando ({sessao.Capturas.Count})";
+                Text = $"Captura de Tela - gravando ({sessao.Capturas.Count})";
                 lblStatus.Text = $"Gravando desde {sessao.Inicio:HH:mm:ss}. Última captura: {registro.Arquivo}";
                 lblContagem.Text = $"{sessao.Capturas.Count} capturas";
                 if (sessao.Capturas.Count == 1) AtualizarBotoes();
@@ -140,7 +140,7 @@ namespace API
 
             sessao.Encerrar();
             notifyIcon.Visible = false;
-            Text = "Registro de Tela";
+            Text = "Captura de Tela";
             lblStatus.Text = $"Sessão encerrada: {sessao.Capturas.Count} captura(s) em {sessao.Duracao():hh\\:mm\\:ss}.";
             AtualizarBotoes();
         }
@@ -198,7 +198,7 @@ namespace API
             if (Capturando)
             {
                 var resposta = MessageBox.Show(this, "A sessão ainda está capturando. Parar agora e enviar?",
-                    "Registro de Tela", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    "Captura de Tela", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (resposta != DialogResult.Yes)
                     return false;
                 PararSessao();
@@ -212,8 +212,7 @@ namespace API
             string gmail = txtEmail.Text.Trim();
             if (!gmail.Contains('@') || string.IsNullOrWhiteSpace(txtSenha.Text))
             {
-                Avisar("Para enviar direto, preencha o seu Gmail e a senha de app.\n\n" +
-                       "Se não quiser usar senha, clique em \"Abrir no Gmail\".");
+                Avisar("Para enviar, preencha o seu Gmail e a senha de app.");
                 return;
             }
 
@@ -221,9 +220,9 @@ namespace API
             if (senhaLimpa.Length != 16 || !senhaLimpa.All(char.IsLetter))
             {
                 Avisar($"A senha digitada tem {senhaLimpa.Length} caracteres, então não é uma senha de app.\n\n" +
-                       "A senha de app do Google tem sempre 16 letras (ex.: abcd efgh ijkl mnop) e é criada em " +
-                       "myaccount.google.com/apppasswords, com a verificação em duas etapas ativada.\n\n" +
-                       "A senha normal da conta o Gmail não aceita. Se preferir, use \"Abrir no Gmail\".");
+                       "A senha de app do Google tem sempre 16 letras (ex.: abcd efgh ijkl mnop). " +
+                       "A senha normal da conta o Gmail não aceita.\n\n" +
+                       "Clique em \"Como criar?\", ao lado do campo de senha, para ver o passo a passo.");
                 txtSenha.Focus();
                 txtSenha.SelectAll();
                 return;
@@ -244,7 +243,7 @@ namespace API
                 new ConfiguracaoLocal { Email = gmail, SenhaApp = chkLembrar.Checked ? txtSenha.Text : "" }.Salvar();
 
                 lblStatus.Text = $"Relatório enviado para {gmail} às {DateTime.Now:HH:mm}.";
-                MessageBox.Show(this, "Relatório enviado.", "Registro de Tela", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Relatório enviado.", "Captura de Tela", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (FalhaEnvioEmail ex)
             {
@@ -262,45 +261,31 @@ namespace API
             }
         }
 
-        private async void btnGmail_Click(object sender, EventArgs e)
+        private void linkSenhaApp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            if (!PrepararEnvio(out var escolhidas)) return;
+            var resposta = MessageBox.Show(this,
+                "Como criar a senha de app do Gmail:\n\n" +
+                "1. Ative a verificação em duas etapas em myaccount.google.com > Segurança. " +
+                "Sem ela, a página de senhas de app não abre e o Google mostra que a configuração não está disponível.\n" +
+                "2. Depois, entre em myaccount.google.com/apppasswords (ou procure \"senhas de app\" na busca da conta Google).\n" +
+                "3. Dê o nome \"Captura de Tela\", clique em Criar e copie as 16 letras.\n\n" +
+                "Contas de escola ou de empresa podem ter essa opção bloqueada pelo administrador; nesse caso, use uma conta pessoal.\n\n" +
+                "Abrir a página agora?",
+                "Senha de app", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
 
-            SessaoCaptura atual = sessao!;
-            string gmail = txtEmail.Text.Trim();
-            Ocupado(true);
-            try
-            {
-                lblStatus.Text = $"Compactando {escolhidas.Count} captura(s)...";
-                string zip = await Task.Run(() => RelatorioEmail.Compactar(atual, escolhidas));
-
-                RelatorioEmail.AbrirNoGmail(gmail, atual, escolhidas, zip);
-
-                if (gmail.Contains('@'))
-                    new ConfiguracaoLocal { Email = gmail, SenhaApp = chkLembrar.Checked ? txtSenha.Text : "" }.Salvar();
-
-                lblStatus.Text = "Gmail aberto no navegador. Arraste o .zip selecionado no Explorer para o e-mail e clique em Enviar.";
-            }
-            catch (Exception ex)
-            {
-                lblStatus.Text = "Não foi possível preparar o e-mail.";
-                Avisar(ex.Message);
-            }
-            finally
-            {
-                Ocupado(false);
-            }
+            if (resposta == DialogResult.Yes)
+                Process.Start(new ProcessStartInfo("https://myaccount.google.com/apppasswords") { UseShellExecute = true });
         }
 
         private void Ocupado(bool sim)
         {
             UseWaitCursor = sim;
-            btnEnviar.Enabled = btnGmail.Enabled = !sim;
+            btnEnviar.Enabled = !sim;
             if (!sim) AtualizarBotoes();
         }
 
         private void Avisar(string texto) =>
-            MessageBox.Show(this, texto, "Registro de Tela", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, texto, "Captura de Tela", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
         private void AtualizarBotoes()
         {
@@ -314,12 +299,11 @@ namespace API
             chkConsentimento.Enabled = !capturando;
             btnAbrirPasta.Enabled = sessao != null;
             btnEnviar.Enabled = temCapturas;
-            btnGmail.Enabled = temCapturas;
 
             btnIniciar.BackColor = btnIniciar.Enabled ? Verde : Desligado;
             btnParar.BackColor = btnParar.Enabled ? Vermelho : Desligado;
             btnEnviar.BackColor = btnEnviar.Enabled ? Azul : Desligado;
-            foreach (var botao in new[] { btnGmail, btnAbrirPasta, btnPasta })
+            foreach (var botao in new[] { btnAbrirPasta, btnPasta })
             {
                 botao.ForeColor = botao.Enabled ? Azul : Desligado;
                 botao.FlatAppearance.BorderColor = botao.Enabled ? Azul : Desligado;

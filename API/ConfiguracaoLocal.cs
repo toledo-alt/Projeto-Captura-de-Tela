@@ -27,7 +27,7 @@ namespace API
         private static extern IntPtr LocalFree(IntPtr memoria);
 
         private static readonly string Arquivo = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RegistroDeTela", "email.dat");
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CapturaDeTela", "email.dat");
 
         public string Email { get; set; } = "";
         public string SenhaApp { get; set; } = "";
@@ -80,7 +80,7 @@ namespace API
             try
             {
                 bool ok = proteger
-                    ? CryptProtectData(ref entrada, "RegistroDeTela", IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, ref saida)
+                    ? CryptProtectData(ref entrada, "CapturaDeTela", IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, ref saida)
                     : CryptUnprotectData(ref entrada, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, ref saida);
 
                 if (!ok)

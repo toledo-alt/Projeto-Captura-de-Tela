@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO.Compression;
 using System.Net.Sockets;
 using System.Text;
@@ -68,11 +67,9 @@ namespace API
             {
                 throw new FalhaEnvioEmail(
                     "O Gmail recusou o login.\n\n" +
-                    "Ele só aceita uma senha de app de 16 letras, nunca a senha normal da conta. Para gerar uma:\n" +
-                    "1. Ative a verificação em duas etapas na conta Google.\n" +
-                    "2. Abra myaccount.google.com/apppasswords e crie uma senha para \"Registro de Tela\".\n" +
-                    "3. Cole aqui as 16 letras (pode ser com ou sem espaços).\n\n" +
-                    "Se preferir não usar senha, clique em \"Abrir no Gmail\".\n\n" +
+                    "Ele só aceita uma senha de app de 16 letras, nunca a senha normal da conta. " +
+                    "Confira se a senha foi criada na mesma conta do e-mail digitado.\n\n" +
+                    "Para ver como criar a senha de app, clique em \"Como criar?\", ao lado do campo de senha.\n\n" +
                     $"Resposta do servidor: {ex.Message}", ex);
             }
 
@@ -80,21 +77,8 @@ namespace API
             await smtp.DisconnectAsync(true);
         }
 
-        public static void AbrirNoGmail(string gmail, SessaoCaptura sessao, IReadOnlyCollection<RegistroCaptura> enviadas, string zip)
-        {
-            var url = new StringBuilder("https://mail.google.com/mail/?view=cm&fs=1");
-            if (gmail.Length > 0)
-                url.Append("&to=").Append(Uri.EscapeDataString(gmail));
-            url.Append("&su=").Append(Uri.EscapeDataString(Assunto(sessao)));
-            url.Append("&body=").Append(Uri.EscapeDataString(
-                MontarCorpo(sessao, enviadas) + Environment.NewLine + $"Anexo: {Path.GetFileName(zip)}"));
-
-            Process.Start(new ProcessStartInfo(url.ToString()) { UseShellExecute = true });
-            Process.Start("explorer.exe", $"/select,\"{zip}\"");
-        }
-
         private static string Assunto(SessaoCaptura sessao) =>
-            $"Registro de tela - sessão de {sessao.Inicio:dd/MM/yyyy HH:mm}";
+            $"Captura de tela - sessão de {sessao.Inicio:dd/MM/yyyy HH:mm}";
 
         private static string MontarCorpo(SessaoCaptura sessao, IReadOnlyCollection<RegistroCaptura> enviadas)
         {

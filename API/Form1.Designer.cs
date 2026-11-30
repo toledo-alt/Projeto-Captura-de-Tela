@@ -31,7 +31,7 @@
             numIntervalo = new NumericUpDown();
             lblIntervalo = new Label();
             grpEmail = new GroupBox();
-            btnGmail = new Button();
+            linkSenhaApp = new LinkLabel();
             btnEnviar = new Button();
             chkSomenteMarcadas = new CheckBox();
             chkLembrar = new CheckBox();
@@ -77,7 +77,7 @@
             lblTitulo.Name = "lblTitulo";
             lblTitulo.Size = new Size(147, 25);
             lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "Registro de Tela";
+            lblTitulo.Text = "Captura de Tela";
 
             lblSubtitulo.AutoSize = true;
             lblSubtitulo.ForeColor = Color.FromArgb(148, 163, 184);
@@ -181,7 +181,7 @@
             btnParar.UseVisualStyleBackColor = false;
             btnParar.Click += btnParar_Click;
 
-            grpEmail.Controls.Add(btnGmail);
+            grpEmail.Controls.Add(linkSenhaApp);
             grpEmail.Controls.Add(btnEnviar);
             grpEmail.Controls.Add(chkSomenteMarcadas);
             grpEmail.Controls.Add(chkLembrar);
@@ -214,9 +214,23 @@
             lblSenha.AutoSize = true;
             lblSenha.Location = new Point(12, 80);
             lblSenha.Name = "lblSenha";
-            lblSenha.Size = new Size(225, 17);
+            lblSenha.Size = new Size(91, 17);
             lblSenha.TabIndex = 2;
-            lblSenha.Text = "Senha de app (só para envio direto):";
+            lblSenha.Text = "Senha de app:";
+
+            linkSenhaApp.ActiveLinkColor = Color.FromArgb(29, 78, 216);
+            linkSenhaApp.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            linkSenhaApp.AutoSize = true;
+            linkSenhaApp.LinkBehavior = LinkBehavior.HoverUnderline;
+            linkSenhaApp.LinkColor = Color.FromArgb(37, 99, 235);
+            linkSenhaApp.Location = new Point(193, 80);
+            linkSenhaApp.Name = "linkSenhaApp";
+            linkSenhaApp.Size = new Size(75, 17);
+            linkSenhaApp.TabIndex = 8;
+            linkSenhaApp.TabStop = true;
+            linkSenhaApp.Text = "Como criar?";
+            linkSenhaApp.TextAlign = ContentAlignment.TopRight;
+            linkSenhaApp.LinkClicked += linkSenhaApp_LinkClicked;
 
             txtSenha.Location = new Point(12, 100);
             txtSenha.Name = "txtSenha";
@@ -248,25 +262,11 @@
             btnEnviar.ForeColor = Color.White;
             btnEnviar.Location = new Point(12, 184);
             btnEnviar.Name = "btnEnviar";
-            btnEnviar.Size = new Size(125, 32);
+            btnEnviar.Size = new Size(256, 32);
             btnEnviar.TabIndex = 6;
-            btnEnviar.Text = "Enviar direto";
+            btnEnviar.Text = "Enviar relatório";
             btnEnviar.UseVisualStyleBackColor = false;
             btnEnviar.Click += btnEnviar_Click;
-
-            btnGmail.BackColor = Color.White;
-            btnGmail.Cursor = Cursors.Hand;
-            btnGmail.FlatAppearance.BorderColor = Color.FromArgb(37, 99, 235);
-            btnGmail.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
-            btnGmail.FlatStyle = FlatStyle.Flat;
-            btnGmail.ForeColor = Color.FromArgb(37, 99, 235);
-            btnGmail.Location = new Point(143, 184);
-            btnGmail.Name = "btnGmail";
-            btnGmail.Size = new Size(125, 32);
-            btnGmail.TabIndex = 7;
-            btnGmail.Text = "Abrir no Gmail";
-            btnGmail.UseVisualStyleBackColor = false;
-            btnGmail.Click += btnGmail_Click;
 
             btnAbrirPasta.BackColor = Color.White;
             btnAbrirPasta.Cursor = Cursors.Hand;
@@ -358,7 +358,7 @@
 
             timerCaptura.Tick += timerCaptura_Tick;
 
-            notifyIcon.Text = "Registro de Tela - capturando";
+            notifyIcon.Text = "Captura de Tela - capturando";
 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -377,7 +377,7 @@
             MinimumSize = new Size(860, 625);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Registro de Tela";
+            Text = "Captura de Tela";
             Load += Form1_Load;
             FormClosing += Form1_FormClosing;
             pnlTopo.ResumeLayout(false);
@@ -416,7 +416,7 @@
         private CheckBox chkLembrar;
         private CheckBox chkSomenteMarcadas;
         private Button btnEnviar;
-        private Button btnGmail;
+        private LinkLabel linkSenhaApp;
         private Button btnAbrirPasta;
         private Label lblCapturas;
         private ListView lvCapturas;
